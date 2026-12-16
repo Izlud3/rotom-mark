@@ -14,7 +14,7 @@ namespace RotomMark.Windows;
 public sealed class MarkerOverlay : Window
 {
     private const uint HostileCheckActionId = 7; // Standard Attack (CanTargetHostile only)
-    private const float OverheadHeight = 2.4f;
+    private const float FallbackHeight = 1.8f;
     private const float IconOpacity = 0.95f;
 
     private readonly Configuration _config;
@@ -139,7 +139,8 @@ public sealed class MarkerOverlay : Window
                     continue;
             }
 
-            var worldPos = pc.Position + new Vector3(0f, OverheadHeight, 0f);
+            var height = GetCharacterHeight(pc) + _config.HeightOffset;
+            var worldPos = pc.Position + new Vector3(0f, height, 0f);
             if (!_gameGui.WorldToScreen(worldPos, out var screenPos))
                 continue;
 
@@ -156,6 +157,16 @@ public sealed class MarkerOverlay : Window
         }
 
         LastRenderedCount = rendered;
+    }
+
+    private static unsafe float GetCharacterHeight(IPlayerCharacter pc)
+    {
+        var ptr = (GameObject*)pc.Address;
+        if (ptr == null)
+            return FallbackHeight;
+
+        var h = ptr->GetHeight();
+        return h > 0.1f ? h : FallbackHeight;
     }
 
     private static unsafe bool IsHostileTarget(IPlayerCharacter pc)

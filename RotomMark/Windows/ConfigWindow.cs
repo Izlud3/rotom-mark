@@ -79,6 +79,14 @@ public sealed class ConfigWindow : Window
             changed = true;
         }
 
+        ImGui.SetNextItemWidth(200f);
+        var heightOffset = _config.HeightOffset;
+        if (ImGui.SliderFloat("Height offset", ref heightOffset, -0.5f, 1.5f, "%.2f"))
+        {
+            _config.HeightOffset = heightOffset;
+            changed = true;
+        }
+
         ImGui.Separator();
         ImGui.TextUnformatted($"Jobs to mark ({_config.EnabledJobs.Count})");
         ImGui.SameLine();

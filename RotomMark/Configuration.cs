@@ -15,6 +15,7 @@ public sealed class Configuration : IPluginConfiguration
     public bool ShowOnSelf { get; set; } = false;
 
     public float IconSize { get; set; } = 56f;
+    public float HeightOffset { get; set; } = 0.35f;
 
     // Default to DRK (32) and DNC (38).
     public HashSet<uint> EnabledJobs { get; set; } = [32, 38];
