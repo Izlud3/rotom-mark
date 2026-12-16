@@ -3,7 +3,7 @@
     "Author": "Izlud3",
     "Name": "Rotom Mark",
     "InternalName": "RotomMark",
-    "AssemblyVersion": "0.1.1.0",
+    "AssemblyVersion": "0.1.2.0",
     "Punchline": "Shows job icons above players so you can spot jobs easily.",
     "Description": "Puts big job icons over players on your screen only. Pick which jobs to show (like DRK or DNC) and filter enemies or friendlies.",
     "ApplicableVersion": "any",
@@ -21,6 +21,6 @@
       "pvp",
       "visibility"
     ],
-    "LastUpdate": 1797459385
+    "LastUpdate": 1797459458
   }
 ]
