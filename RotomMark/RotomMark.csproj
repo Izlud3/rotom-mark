@@ -1,0 +1,18 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <AssemblyName>RotomMark</AssemblyName>
+    <RootNamespace>RotomMark</RootNamespace>
+    <Version>0.1.0.0</Version>
+    <Authors>Izlud3</Authors>
+    <Description>Client-side overhead job icons to easily spot specific jobs on friendly and enemy players.</Description>
+    <Platforms>x64</Platforms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="images\icon.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

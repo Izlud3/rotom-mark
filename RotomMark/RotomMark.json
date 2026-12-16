@@ -1,0 +1,18 @@
+{
+  "Author": "Izlud3",
+  "Name": "RotomMark",
+  "InternalName": "RotomMark",
+  "Punchline": "Client-side overhead job icons to spot specific jobs at a glance.",
+  "Description": "RotomMark renders clean, client-side-only HD job icons above players of your chosen jobs—making it easy to visually locate specific jobs (such as DRK or DNC) on enemies and/or friendlies without reading nameplates.",
+  "ApplicableVersion": "any",
+  "RepoUrl": "https://github.com/Izlud3/rotom-mark",
+  "IconUrl": "https://raw.githubusercontent.com/Izlud3/rotom-mark/main/RotomMark/images/icon.png",
+  "Tags": [
+    "overlay",
+    "markers",
+    "icons",
+    "jobs",
+    "pvp",
+    "visibility"
+  ]
+}
