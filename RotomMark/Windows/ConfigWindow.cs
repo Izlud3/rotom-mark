@@ -23,7 +23,7 @@ public sealed class ConfigWindow : Window
     private readonly ITextureProvider _textureProvider;
 
     public ConfigWindow(Configuration config, MarkerOverlay overlay, ITextureProvider textureProvider)
-        : base("RotomMark###RotomMarkConfig", ImGuiWindowFlags.AlwaysAutoResize)
+        : base("Rotom Mark###RotomMarkConfig", ImGuiWindowFlags.AlwaysAutoResize)
     {
         _config = config;
         _overlay = overlay;
