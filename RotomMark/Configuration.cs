@@ -13,7 +13,6 @@ public sealed class Configuration : IPluginConfiguration
     public bool ShowOnFriendlies { get; set; } = true;
     public bool HideDead { get; set; } = true;
     public bool ShowOnSelf { get; set; } = false;
-    public bool DebugLog { get; set; } = false;
 
     public float IconSize { get; set; } = 56f;
 

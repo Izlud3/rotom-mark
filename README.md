@@ -18,4 +18,3 @@ Shows big job icons above players on your screen only. Pick which jobs to show (
 ## Commands
 - `/rmark` - Open settings
 - `/rmark toggle` - Toggle markers on/off
-- `/rmark debug` - Toggle `/xllog` debug logging

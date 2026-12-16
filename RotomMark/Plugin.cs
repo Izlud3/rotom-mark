@@ -43,7 +43,7 @@ public sealed class Plugin : IDalamudPlugin
 
         _commandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
         {
-            HelpMessage = "Open RotomMark settings. Subcommands: 'toggle', 'debug'.",
+            HelpMessage = "Open Rotom Mark settings. Use '/rmark toggle' to toggle markers.",
         });
 
         _pluginInterface.UiBuilder.Draw += _windowSystem.Draw;
@@ -51,33 +51,24 @@ public sealed class Plugin : IDalamudPlugin
         _pluginInterface.UiBuilder.OpenMainUi += ToggleConfigUi;
 
         _log.Information(
-            "RotomMark loaded (Enabled={Enabled}, Enemies={Enemies}, Friendlies={Friendlies}, Jobs=[{Jobs}], DebugLog={DebugLog})",
+            "Rotom Mark loaded (Enabled={Enabled}, Enemies={Enemies}, Friendlies={Friendlies}, Jobs=[{Jobs}])",
             _config.Enabled,
             _config.ShowOnEnemies,
             _config.ShowOnFriendlies,
-            string.Join(",", _config.EnabledJobs),
-            _config.DebugLog);
+            string.Join(",", _config.EnabledJobs));
     }
 
     private void OnCommand(string command, string args)
     {
-        var arg = args.Trim().ToLowerInvariant();
-        switch (arg)
+        if (args.Trim().Equals("toggle", StringComparison.OrdinalIgnoreCase))
         {
-            case "toggle":
-                _config.Enabled = !_config.Enabled;
-                _config.Save();
-                _log.Information("RotomMark toggled: Enabled={Enabled}", _config.Enabled);
-                break;
-            case "debug":
-                _config.DebugLog = !_config.DebugLog;
-                _config.Save();
-                _log.Information("RotomMark debug logging: {DebugLog}", _config.DebugLog);
-                break;
-            default:
-                ToggleConfigUi();
-                break;
+            _config.Enabled = !_config.Enabled;
+            _config.Save();
+            _log.Information("Rotom Mark toggled: Enabled={Enabled}", _config.Enabled);
+            return;
         }
+
+        ToggleConfigUi();
     }
 
     private void ToggleConfigUi() => _configWindow.Toggle();

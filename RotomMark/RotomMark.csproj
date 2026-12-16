@@ -2,7 +2,7 @@
   <PropertyGroup>
     <AssemblyName>RotomMark</AssemblyName>
     <RootNamespace>RotomMark</RootNamespace>
-    <Version>0.1.1.0</Version>
+    <Version>0.1.2.0</Version>
     <Authors>Izlud3</Authors>
     <Description>Shows job icons above players on your screen only.</Description>
     <Platforms>x64</Platforms>
