@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,8 +23,14 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
+      - name: Download Dalamud
+        run: |
+          wget -q https://goatcorp.github.io/dalamud-distrib/latest.zip -O dalamud.zip
+          unzip -q dalamud.zip -d .dalamud
+          echo "DALAMUD_HOME=$PWD/.dalamud/" >> $GITHUB_ENV
+
       - name: Build Release
-        run: dotnet build RotomMark.sln -c Release
+        run: dotnet build RotomMark.sln -c Release -p:DalamudLibPath=$DALAMUD_HOME
 
       - name: Upload GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')

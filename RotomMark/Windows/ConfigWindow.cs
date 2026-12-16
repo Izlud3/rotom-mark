@@ -71,6 +71,14 @@ public sealed class ConfigWindow : Window
             changed = true;
         }
 
+        ImGui.SameLine();
+        var debugLog = _config.DebugLog;
+        if (ImGui.Checkbox("Debug log (/xllog)", ref debugLog))
+        {
+            _config.DebugLog = debugLog;
+            changed = true;
+        }
+
         ImGui.SetNextItemWidth(200f);
         var iconSize = _config.IconSize;
         if (ImGui.SliderFloat("Icon size", ref iconSize, 24f, 120f, "%.0f px"))

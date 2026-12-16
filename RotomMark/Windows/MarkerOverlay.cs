@@ -22,7 +22,12 @@ public sealed class MarkerOverlay : Window
     private readonly ICondition _condition;
     private readonly IGameGui _gameGui;
     private readonly IObjectTable _objectTable;
+    private readonly IPluginLog _log;
     private readonly ITextureProvider _textureProvider;
+
+    private DateTime _lastDebugLogUtc = DateTime.MinValue;
+    private uint _lastTerritoryId;
+    private bool _lastInPvP;
 
     public int LastRenderedCount { get; private set; }
 
@@ -32,6 +37,7 @@ public sealed class MarkerOverlay : Window
         ICondition condition,
         IGameGui gameGui,
         IObjectTable objectTable,
+        IPluginLog log,
         ITextureProvider textureProvider)
         : base(
             "RotomMark Overlay###RotomMarkOverlay",
@@ -49,6 +55,7 @@ public sealed class MarkerOverlay : Window
         _condition = condition;
         _gameGui = gameGui;
         _objectTable = objectTable;
+        _log = log;
         _textureProvider = textureProvider;
 
         IsOpen = true;
@@ -90,7 +97,23 @@ public sealed class MarkerOverlay : Window
 
         var localEntityId = _objectTable.LocalPlayer?.EntityId ?? 0;
         var inPvP = _clientState.IsPvPExcludingDen;
+        var territoryId = _clientState.TerritoryType;
+
+        if (_config.DebugLog && (territoryId != _lastTerritoryId || inPvP != _lastInPvP))
+        {
+            _lastTerritoryId = territoryId;
+            _lastInPvP = inPvP;
+            _log.Information(
+                "[Debug] Zone state changed: Territory={TerritoryId}, IsPvP={IsPvP}, IsPvPExcludingDen={IsPvPExcludingDen}",
+                territoryId,
+                _clientState.IsPvP,
+                inPvP);
+        }
+
         var rendered = 0;
+        var matchedEnemies = 0;
+        var matchedFriendlies = 0;
+        var skippedOffscreen = 0;
 
         foreach (var obj in _objectTable)
         {
@@ -114,15 +137,26 @@ public sealed class MarkerOverlay : Window
             if (!isLocal)
             {
                 var isEnemy = inPvP && IsHostileTarget(pc);
-                if (isEnemy && !_config.ShowOnEnemies)
-                    continue;
-                if (!isEnemy && !_config.ShowOnFriendlies)
-                    continue;
+                if (isEnemy)
+                {
+                    matchedEnemies++;
+                    if (!_config.ShowOnEnemies)
+                        continue;
+                }
+                else
+                {
+                    matchedFriendlies++;
+                    if (!_config.ShowOnFriendlies)
+                        continue;
+                }
             }
 
             var worldPos = pc.Position + new Vector3(0f, OverheadHeight, 0f);
             if (!_gameGui.WorldToScreen(worldPos, out var screenPos))
+            {
+                skippedOffscreen++;
                 continue;
+            }
 
             var wrap = _textureProvider.GetFromGameIcon(new GameIconLookup(jobInfo.IconId, hiRes: true)).GetWrapOrDefault();
             if (wrap == null)
@@ -137,6 +171,19 @@ public sealed class MarkerOverlay : Window
         }
 
         LastRenderedCount = rendered;
+
+        if (_config.DebugLog && (DateTime.UtcNow - _lastDebugLogUtc).TotalSeconds >= 5)
+        {
+            _lastDebugLogUtc = DateTime.UtcNow;
+            _log.Information(
+                "[Debug] Territory={TerritoryId} PvP={InPvP} | Rendered={Rendered} (Enemies={Enemies}, Friendlies={Friendlies}, Offscreen={Offscreen})",
+                territoryId,
+                inPvP,
+                rendered,
+                matchedEnemies,
+                matchedFriendlies,
+                skippedOffscreen);
+        }
     }
 
     private static unsafe bool IsHostileTarget(IPlayerCharacter pc)
