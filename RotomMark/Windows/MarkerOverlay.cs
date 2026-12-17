@@ -8,6 +8,7 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using RotomMark.Services;
+using RotomMark.UI;
 
 namespace RotomMark.Windows;
 
@@ -16,6 +17,9 @@ public sealed class MarkerOverlay : Window
     private const uint HostileCheckActionId = 7; // Standard Attack (CanTargetHostile only)
     private const float FallbackHeight = 1.8f;
     private const float IconOpacity = 0.95f;
+
+    private static readonly Vector3 AllyGlowColor = new(0.18f, 0.85f, 0.72f);  // Teal-cyan for allies
+    private static readonly Vector3 EnemyGlowColor = new(0.96f, 0.24f, 0.34f); // Crimson-red for PvP enemies
 
     private readonly Configuration _config;
     private readonly IClientState _clientState;
@@ -63,7 +67,8 @@ public sealed class MarkerOverlay : Window
 
     public override bool DrawConditions()
     {
-        if (!_config.Enabled || !_clientState.IsLoggedIn || _config.EnabledJobs.Count == 0)
+        var hasAnyJobs = _config.EnemyJobs.Count > 0 || _config.FriendlyJobs.Count > 0;
+        if (!_config.Enabled || !_clientState.IsLoggedIn || !hasAnyJobs)
         {
             LastRenderedCount = 0;
             return false;
@@ -124,18 +129,24 @@ public sealed class MarkerOverlay : Window
                 continue;
 
             var classJobId = pc.ClassJob.RowId;
-            if (!_config.EnabledJobs.Contains(classJobId))
-                continue;
-
             if (!PvpJobs.TryGet(classJobId, out var jobInfo))
                 continue;
 
-            if (!isLocal)
+            var isEnemy = !isLocal && inPvP && IsHostileTarget(pc);
+
+            if (isLocal)
             {
-                var isEnemy = inPvP && IsHostileTarget(pc);
-                if (isEnemy && !_config.ShowOnEnemies)
+                if (!_config.FriendlyJobs.Contains(classJobId) && !_config.EnemyJobs.Contains(classJobId))
                     continue;
-                if (!isEnemy && !_config.ShowOnFriendlies)
+            }
+            else if (isEnemy)
+            {
+                if (!_config.ShowOnEnemies || !_config.EnemyJobs.Contains(classJobId))
+                    continue;
+            }
+            else
+            {
+                if (!_config.ShowOnFriendlies || !_config.FriendlyJobs.Contains(classJobId))
                     continue;
             }
 
@@ -151,6 +162,12 @@ public sealed class MarkerOverlay : Window
             var center = new Vector2(screenPos.X, screenPos.Y - half);
             var topLeft = new Vector2(center.X - half, center.Y - half);
             var bottomRight = new Vector2(center.X + half, center.Y + half);
+
+            if (_config.ShowTeamGlow)
+            {
+                var glowColor = isEnemy ? EnemyGlowColor : AllyGlowColor;
+                Theme.DrawRoundedIconGlow(drawList, topLeft, bottomRight, glowColor, IconOpacity);
+            }
 
             drawList.AddImage(wrap.Handle, topLeft, bottomRight, Vector2.Zero, Vector2.One, tint);
             rendered++;

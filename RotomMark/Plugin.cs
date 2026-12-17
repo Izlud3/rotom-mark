@@ -51,11 +51,12 @@ public sealed class Plugin : IDalamudPlugin
         _pluginInterface.UiBuilder.OpenMainUi += ToggleConfigUi;
 
         _log.Information(
-            "Rotom Mark loaded (Enabled={Enabled}, Enemies={Enemies}, Friendlies={Friendlies}, Jobs=[{Jobs}])",
+            "Rotom Mark loaded (Enabled={Enabled}, Enemies={Enemies} [{EnemyJobs}], Friendlies={Friendlies} [{FriendlyJobs}])",
             _config.Enabled,
             _config.ShowOnEnemies,
+            string.Join(",", _config.EnemyJobs),
             _config.ShowOnFriendlies,
-            string.Join(",", _config.EnabledJobs));
+            string.Join(",", _config.FriendlyJobs));
     }
 
     private void OnCommand(string command, string args)
