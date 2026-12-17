@@ -9,9 +9,9 @@ public sealed class Configuration : IPluginConfiguration
     public int Version { get; set; } = 5;
 
     public bool Enabled { get; set; } = true;
+    public bool OnlyInDuty { get; set; } = true;
     public bool ShowOnEnemies { get; set; } = true;
     public bool ShowOnFriendlies { get; set; } = true;
-    public bool HideDead { get; set; } = true;
     public bool ShowOnSelf { get; set; } = false;
     public bool ShowTeamGlow { get; set; } = true;
 

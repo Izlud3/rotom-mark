@@ -1,5 +1,6 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 
 namespace RotomMark.UI;
 
@@ -125,6 +126,164 @@ public static class Theme
         draw.AddRectFilled(rectMin, rectMax, U32(BgCard), 8f);
         draw.AddRect(rectMin, rectMax, U32(Border), 8f, ImDrawFlags.None, 1f);
         draw.ChannelsMerge();
+    }
+
+    public static bool IconButton(string id, FontAwesomeIcon icon, string tooltip, Vector2 size, Vector4 accent, bool primary = false)
+    {
+        var draw = ImGui.GetWindowDrawList();
+        var pos = ImGui.GetCursorScreenPos();
+
+        ImGui.PushID(id);
+        var clicked = ImGui.InvisibleButton("##iconbtn", size);
+        var hovered = ImGui.IsItemHovered();
+        var active = ImGui.IsItemActive();
+        ImGui.PopID();
+
+        Vector4 fill;
+        Vector4 border;
+        Vector4 iconCol;
+
+        if (primary)
+        {
+            var alpha = active ? 0.34f : hovered ? 0.26f : 0.17f;
+            fill = WithAlpha(accent, alpha);
+            border = WithAlpha(accent, hovered ? 0.90f : 0.65f);
+            iconCol = new Vector4(
+                MathF.Min(1f, accent.X + 0.10f),
+                MathF.Min(1f, accent.Y + 0.10f),
+                MathF.Min(1f, accent.Z + 0.10f),
+                1f);
+        }
+        else
+        {
+            fill = active
+                ? new Vector4(0.22f, 0.22f, 0.26f, 1f)
+                : hovered
+                    ? new Vector4(0.18f, 0.18f, 0.22f, 1f)
+                    : new Vector4(0.14f, 0.14f, 0.17f, 1f);
+            border = hovered
+                ? new Vector4(0.34f, 0.34f, 0.40f, 1f)
+                : new Vector4(0.24f, 0.24f, 0.29f, 1f);
+            iconCol = TextPrimary;
+        }
+
+        draw.AddRectFilled(pos, pos + size, U32(fill), 7f);
+        draw.AddRect(pos, pos + size, U32(border), 7f, ImDrawFlags.None, 1f);
+
+        var glyph = icon.ToIconString();
+        ImGui.PushFont(UiBuilder.IconFont);
+        var textSize = ImGui.CalcTextSize(glyph);
+        var textPos = new Vector2(
+            pos.X + (size.X - textSize.X) * 0.5f,
+            pos.Y + (size.Y - textSize.Y) * 0.5f);
+        draw.AddText(textPos, U32(iconCol), glyph);
+        ImGui.PopFont();
+
+        if (hovered && !string.IsNullOrEmpty(tooltip))
+            ImGui.SetTooltip(tooltip);
+
+        return clicked;
+    }
+
+    public static bool ActionButton(string id, string label, Vector2 size, Vector4 accent, bool primary = false)
+    {
+        var draw = ImGui.GetWindowDrawList();
+        var pos = ImGui.GetCursorScreenPos();
+
+        ImGui.PushID(id);
+        var clicked = ImGui.InvisibleButton("##btn", size);
+        var hovered = ImGui.IsItemHovered();
+        var active = ImGui.IsItemActive();
+        ImGui.PopID();
+
+        Vector4 fill;
+        Vector4 border;
+        Vector4 textCol;
+
+        if (primary)
+        {
+            var alpha = active ? 0.34f : hovered ? 0.26f : 0.17f;
+            fill = WithAlpha(accent, alpha);
+            border = WithAlpha(accent, hovered ? 0.90f : 0.65f);
+            textCol = new Vector4(
+                MathF.Min(1f, accent.X + 0.10f),
+                MathF.Min(1f, accent.Y + 0.10f),
+                MathF.Min(1f, accent.Z + 0.10f),
+                1f);
+        }
+        else
+        {
+            fill = active
+                ? new Vector4(0.22f, 0.22f, 0.26f, 1f)
+                : hovered
+                    ? new Vector4(0.18f, 0.18f, 0.22f, 1f)
+                    : new Vector4(0.14f, 0.14f, 0.17f, 1f);
+            border = hovered
+                ? new Vector4(0.34f, 0.34f, 0.40f, 1f)
+                : new Vector4(0.24f, 0.24f, 0.29f, 1f);
+            textCol = TextPrimary;
+        }
+
+        draw.AddRectFilled(pos, pos + size, U32(fill), 7f);
+        draw.AddRect(pos, pos + size, U32(border), 7f, ImDrawFlags.None, 1f);
+
+        var textSize = ImGui.CalcTextSize(label);
+        var textPos = new Vector2(
+            pos.X + (size.X - textSize.X) * 0.5f,
+            pos.Y + (size.Y - textSize.Y) * 0.5f);
+        draw.AddText(textPos, U32(textCol), label);
+
+        return clicked;
+    }
+
+    public static bool TopNavButton(string id, FontAwesomeIcon icon, string? badge, string tooltip, bool selected, Vector4 accent)
+    {
+        var draw = ImGui.GetWindowDrawList();
+        var pos = ImGui.GetCursorScreenPos();
+        const float height = 28f;
+        const float padX = 9f;
+
+        var glyph = icon.ToIconString();
+        ImGui.PushFont(UiBuilder.IconFont);
+        var iconSize = ImGui.CalcTextSize(glyph);
+        ImGui.PopFont();
+
+        var badgeSize = string.IsNullOrEmpty(badge) ? Vector2.Zero : ImGui.CalcTextSize(badge);
+        var gap = string.IsNullOrEmpty(badge) ? 0f : 5f;
+        var width = padX * 2f + iconSize.X + gap + badgeSize.X;
+        var size = new Vector2(width, height);
+
+        ImGui.PushID(id);
+        var clicked = ImGui.InvisibleButton("##topnav", size);
+        var hovered = ImGui.IsItemHovered();
+        ImGui.PopID();
+
+        if (selected)
+        {
+            draw.AddRectFilled(pos, pos + size, U32(WithAlpha(accent, 0.22f)), 7f);
+            draw.AddRect(pos, pos + size, U32(WithAlpha(accent, 0.70f)), 7f, ImDrawFlags.None, 1f);
+        }
+        else if (hovered)
+        {
+            draw.AddRectFilled(pos, pos + size, U32(new Vector4(1f, 1f, 1f, 0.08f)), 7f);
+        }
+
+        var fg = selected ? TextPrimary : TextMuted;
+        var iconPos = new Vector2(pos.X + padX, pos.Y + (height - iconSize.Y) * 0.5f);
+        ImGui.PushFont(UiBuilder.IconFont);
+        draw.AddText(iconPos, U32(selected ? accent : fg), glyph);
+        ImGui.PopFont();
+
+        if (!string.IsNullOrEmpty(badge))
+        {
+            var badgePos = new Vector2(iconPos.X + iconSize.X + gap, pos.Y + (height - badgeSize.Y) * 0.5f);
+            draw.AddText(badgePos, U32(fg), badge);
+        }
+
+        if (hovered && !string.IsNullOrEmpty(tooltip))
+            ImGui.SetTooltip(tooltip);
+
+        return clicked;
     }
 
     public static bool SidebarButton(string id, string label, bool selected, Vector4 accent)

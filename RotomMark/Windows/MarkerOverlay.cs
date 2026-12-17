@@ -80,6 +80,12 @@ public sealed class MarkerOverlay : Window
             return false;
         }
 
+        if (_config.OnlyInDuty && !_condition[ConditionFlag.BoundByDuty] && !_condition[ConditionFlag.BoundByDuty56])
+        {
+            LastRenderedCount = 0;
+            return false;
+        }
+
         return true;
     }
 
@@ -125,7 +131,7 @@ public sealed class MarkerOverlay : Window
             if (isLocal && !_config.ShowOnSelf)
                 continue;
 
-            if (_config.HideDead && pc.IsDead)
+            if (pc.IsDead)
                 continue;
 
             var classJobId = pc.ClassJob.RowId;
